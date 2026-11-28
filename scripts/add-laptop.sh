@@ -82,6 +82,10 @@ mkdir -p "hosts/$laptop"
 cat >"hosts/$laptop/default.nix" <<'NIX'
 {inputs, config, pkgs, ...}:
 {
+  imports = [
+    ../modules/hardware-common.nix
+  ];
+
   networking.hostName = "@LAPTOP@"; # must match this folder's name and the flake.nix entry
 
   # This option defines the first version of NixOS you have installed on this particular machine,
