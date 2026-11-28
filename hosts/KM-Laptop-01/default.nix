@@ -1,7 +1,7 @@
 {inputs, config, pkgs, ...}:
 {
   imports = [
-    ./hardward-configuration.nix
+    ../../modules/hardware-common.nix
   ];
 
   networking.hostName = "KM-Laptop-01";
