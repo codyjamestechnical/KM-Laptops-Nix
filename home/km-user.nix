@@ -153,6 +153,9 @@ in
 
                 # Arduino IDE
                 "applications:cc.arduino.IDE2.desktop"
+
+                # Meerk40t
+                "applications:io.github.meerk40t.meerk40t.desktop"
               ];
             };
           }

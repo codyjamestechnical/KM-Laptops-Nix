@@ -21,22 +21,39 @@
   hardware.bluetooth.enable = true;
 
   # WiFi SSID & Password.
-  networking.networkmanager.enable = true;
-  networking.networkmanager.ensureProfiles.profiles = {
-    km-wifi = {
-      connection = {
-        id = "km";
-        type = "wifi";
-        autoconnect = true;
+  networking.networkmanager = {
+    enable = true;
+
+    ensureProfiles = {
+      profiles.km-wifi = {
+        connection = {
+          id = "km";
+          type = "wifi";
+          autoconnect = true;
+        };
+
+        wifi = {
+          mode = "infrastructure";
+          ssid = "km";
+        };
+
+        wifi-security = {
+          key-mgmt = "wpa-psk";
+
+          # Do not store psk in the generated profile;
+          # request it from the secret agent instead.
+          psk-flags = 1;
+        };
       };
-      wifi = {
-        mode = "infrastructure";
-        ssid = "km";
-      };
-      wifi-security = {
-        key-mgmt = "wpa-psk";
-        psk = "devil_pig";
-      };
+
+      secrets.entries = [
+        {
+          matchId = "km";
+          matchSetting = "802-11-wireless-security";
+          key = "psk";
+          file = "/etc/nixos/secrets/km-wifi-pw";
+        }
+      ];
     };
   };
 
@@ -83,22 +100,27 @@
     bazaar
   ];
 
-  # Enable and configure VSCode.
+  # Make the VS Code Marketplace extension sets available through pkgs.
+  nixpkgs.overlays = [
+    inputs.nix-vscode-extensions.overlays.default
+  ];
+
+  # Enable VS Code and install its default extensions.
   programs.vscode = {
     enable = true;
-    # extensions = (with pkgs.nix-vscode-extensions.open-vsx; [
-    #   janisdd.vscode-edit-csv
-    # ]) ++ (with pkgs.nix-vscode-extensions.vscode-marketplace; [
-    #   dracula-theme.theme-dracula
-    #   yzhang.markdown-all-in-one
-    #   catppuccin.catppuccin-vsc
-    #   esbenp.prettier-vscode
-    #   redhat.vscode-yaml
-    #   golang.go
-    #   jnoortheen.nix-ide
-    #   mechatroner.rainbow-csv
-    #   docker.docker
-    # ]);
+
+    # Use release versions rather than potentially unstable pre-releases.
+    extensions = with pkgs.nix-vscode-extensions.vscode-marketplace-release; [
+      dracula-theme.theme-dracula
+      yzhang.markdown-all-in-one
+      catppuccin.catppuccin-vsc
+      esbenp.prettier-vscode
+      redhat.vscode-yaml
+      golang.go
+      jnoortheen.nix-ide
+      mechatroner.rainbow-csv
+      docker.docker
+    ];
   };
 
   ### Enable TMUX ###
@@ -113,8 +135,21 @@
     allowPing = true;
   };
 
+  # Enable Avahi for local network discovery.
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+
   # Enable CUPS to print documents.
-  services.printing.enable = true;
+  services.printing = {
+    enable = true;
+    drivers = with pkgs; [
+      cups-filters
+      cups-browsed
+    ];
+  };
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
